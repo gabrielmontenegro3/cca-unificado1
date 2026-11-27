@@ -468,7 +468,7 @@ export function ConstrutoraCondoPage() {
               </header>
               <article className="ct-termo">
                 <img className="ct-termo-logo" src={APP_LOGO} alt="CCA" />
-                <p className="ct-termo-kicker">CCA Unificado · Gestão Técnica</p>
+                <p className="ct-termo-kicker">CCA - Integrado · Gestão Técnica</p>
                 <h2>Termo de recebimento</h2>
                 <p className="ct-termo-doc">{tipoDoc}</p>
                 <div className="ct-termo-body">

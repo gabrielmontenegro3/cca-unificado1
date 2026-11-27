@@ -6496,7 +6496,31 @@ textarea.tall { min-height: 150px; font-family: Consolas, "Courier New", monospa
   border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 .app .usuarios-nome {
+  color: var(--shell-text, #f5f9ff);
+}
+.app .usuarios-unidade {
+  color: var(--shell-muted, rgba(158, 182, 209, 0.95));
+}
+html[data-theme="claro"] .app .main .usuarios-nome-unidade-item {
+  border-bottom-color: rgba(29, 25, 21, 0.12);
+}
+html[data-theme="claro"] .app .main .usuarios-nome {
+  color: var(--ink);
+}
+html[data-theme="claro"] .app .main .usuarios-unidade {
+  color: var(--muted);
+}
+.app .usuarios-modal .usuarios-nome,
+html[data-theme] .app .main .usuarios-modal .usuarios-nome {
   color: #f5f9ff;
+}
+.app .usuarios-modal .usuarios-unidade,
+html[data-theme] .app .main .usuarios-modal .usuarios-unidade {
+  color: rgba(158, 182, 209, 0.95);
+}
+.app .usuarios-modal .usuarios-nome-unidade-item,
+html[data-theme] .app .main .usuarios-modal .usuarios-nome-unidade-item {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 .portal .usuarios-nome-unidade-item {
   border-bottom-color: var(--line);

@@ -114,8 +114,8 @@ export function ConvitePage() {
       ? 'Convite para a construtora'
       : 'Convite para o condomínio';
   const destinoNome = isGestao
-    ? 'CCA Unificado'
-    : (brand.nome || info?.construtora || info?.condominio || 'CCA Unificado');
+    ? 'CCA - Integrado'
+    : (brand.nome || info?.construtora || info?.condominio || 'CCA - Integrado');
   return (
     <div className="auth-wrap">
       <div className="auth-card" style={{ width: 'min(460px, 100%)' }}>
