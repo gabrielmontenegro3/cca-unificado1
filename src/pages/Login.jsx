@@ -116,9 +116,9 @@ export function LoginPage() {
 
   useEffect(() => {
     const branded = brand.nome && target.id;
-    document.title = branded ? `${brand.nome} · Entrar` : 'Plataforma CCA Integrada · Entrar';
+    document.title = branded ? `${brand.nome} · Entrar` : 'Plataforma CCA - Integrada · Entrar';
     return () => {
-      document.title = 'Plataforma CCA Integrada';
+      document.title = 'Plataforma CCA - Integrada';
     };
   }, [brand.nome, target.id]);
 
@@ -175,11 +175,11 @@ export function LoginPage() {
 
   const nome = isPortalLogin
     ? brand.nome || (isConstrutoraLogin ? 'Construtora' : 'Condomínio')
-    : 'Plataforma CCA Integrada';
+    : 'Plataforma CCA - Integrada';
   const logoSrc = isPortalLogin ? brand.logo : APP_LOGO;
   const kicker = isConstrutoraLogin
     ? 'Portal da construtora'
-    : (isPortalLogin ? 'Portal do condomínio' : 'Plataforma CCA Integrada');
+    : (isPortalLogin ? 'Portal do condomínio' : 'Plataforma CCA - Integrada');
 
   return (
     <div className={`auth-screen${isConstrutoraLogin ? ' is-construtora' : isPortalLogin ? ' is-condo' : ' is-cca'}`}>

@@ -9,6 +9,7 @@ import { addPeriod, hojeISO } from '../lib/format';
 import { carregarSistemasManutencao, mensagemSqlManutencao } from '../lib/manutencaoExecucoes';
 import { useArrastarOrdenar } from '../lib/useArrastarOrdenar';
 import { Alert, Btn, Field, Page } from '../components/ui';
+import { AvisosManutencaoModal } from '../components/AvisosManutencaoModal';
 import { EditTelaButton, useEditTela } from '../components/EditTela';
 import { Icon } from '../components/icons';
 import { ArquivoPreviewCard, formatarTamanho } from '../components/ArquivoPreview';
@@ -464,6 +465,9 @@ export function ManutencaoPage() {
   const [avisoSistemas, setAvisoSistemas] = useState('');
   const [form, setForm] = useState({ sistema: '', sistemaNovo: '', periodicidade: 'mensal' });
   const [error, setError] = useState('');
+  // Tela mock: os contatos dos avisos ficam só na memória desta página.
+  const [avisosAberto, setAvisosAberto] = useState(false);
+  const [contatosAvisos, setContatosAvisos] = useState({ whatsapps: [], emails: [] });
   const { editable, editing, showEditButton, canRole, toggleEditing } = useEditTela('manage_catalog');
   const registra = podeRegistrar(cargoTipo, isGestaoTecnica);
   // "Editar tela" também para o síndico/administrador, que cuidam dos documentos desta tela.
@@ -590,6 +594,7 @@ export function ManutencaoPage() {
       lead="Documento de referência e registro das execuções do condomínio."
       actions={(
         <>
+          {registra ? <Btn variant="ghost" icon="bell" onClick={() => setAvisosAberto(true)}>Avisos</Btn> : null}
           {registra ? <Btn to="/manutencao/relatorio" variant="ghost" icon="file">Relatório</Btn> : null}
           {mostrarEditarTela ? <EditTelaButton editing={modoEdicao} onToggle={alternarEdicao} /> : null}
         </>
@@ -649,6 +654,13 @@ export function ManutencaoPage() {
       ) : !canRole && !registra ? (
         <p className="hint" style={{ marginTop: 16 }}>Somente leitura. A Gestão Técnica e o administrador cadastram as manutenções.</p>
       ) : null}
+
+      <AvisosManutencaoModal
+        open={avisosAberto}
+        contatos={contatosAvisos}
+        onClose={() => setAvisosAberto(false)}
+        onSalvar={(contatos) => { setContatosAvisos(contatos); setAvisosAberto(false); }}
+      />
     </Page>
   );
 }

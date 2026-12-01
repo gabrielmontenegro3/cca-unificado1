@@ -12301,3 +12301,61 @@ html[data-theme="escuro"] .portal { --rec-azul: #8fc7f5; --rec-verde: #6dca86; }
 .rec-area-locais { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(180, 214, 245, 0.25); }
 .rec-area-locais .hint { margin: 0; }
 .rec-area-locais .btn, .rec-area-locais button { justify-self: start; }
+
+/* ---- Manutenção preventiva: quem recebe os avisos (janela com fundo azul) ---- */
+.modal-sheet.avisos-manut-modal { width: min(560px, 96vw); }
+.avisos-manut { display: grid; gap: 18px; }
+.avisos-manut-intro { margin: 0; line-height: 1.5; color: #f5f9ff; }
+.avisos-manut-bloco {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(180, 214, 245, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.avisos-manut-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.avisos-manut-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(143, 211, 255, 0.16);
+  color: #8fd3ff;
+}
+.avisos-manut-head h3 { margin: 0; font-size: 16px; color: #fff; }
+.avisos-manut-head p { margin: 2px 0 0; font-size: 13px; color: rgba(214, 230, 246, 0.85); }
+.avisos-manut-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.avisos-manut-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.avisos-manut-lista input { width: 100%; }
+.avisos-manut-remover {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(180, 214, 245, 0.3);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(214, 230, 246, 0.9);
+  cursor: pointer;
+}
+.avisos-manut-remover:hover:not(:disabled) { color: #ffb4ac; border-color: #ffb4ac; }
+.avisos-manut-remover:disabled { opacity: 0.4; cursor: default; }
+.avisos-manut-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 8px 14px;
+  border: 1px dashed rgba(143, 211, 255, 0.55);
+  border-radius: 10px;
+  background: transparent;
+  color: #8fd3ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.avisos-manut-add:hover { background: rgba(143, 211, 255, 0.1); }
+.avisos-manut-modal .modal-foot { padding-top: 16px; }
