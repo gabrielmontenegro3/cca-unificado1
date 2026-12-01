@@ -6,9 +6,16 @@ import { ehCargoAdministracao, PERIODICIDADE } from '../lib/permissions';
 import { SUBSISTEMAS } from '../lib/especificidade';
 import { publicOrSignedUrl, uploadArquivo } from '../lib/api';
 import { addPeriod, hojeISO } from '../lib/format';
-import { carregarSistemasManutencao, mensagemSqlManutencao } from '../lib/manutencaoExecucoes';
+import {
+  carregarSistemasManutencao,
+  chavePeriodicidade,
+  criarItemManutencao,
+  mensagemSqlManutencao,
+  salvarPeriodicidade,
+} from '../lib/manutencaoExecucoes';
 import { useArrastarOrdenar } from '../lib/useArrastarOrdenar';
 import { Alert, Btn, Field, Page } from '../components/ui';
+import { PeriodicidadeField, periodicidadeValida, rotuloPeriodicidade } from '../components/PeriodicidadeField';
 import { AvisosManutencaoModal } from '../components/AvisosManutencaoModal';
 import { EditTelaButton, useEditTela } from '../components/EditTela';
 import { Icon } from '../components/icons';
@@ -209,33 +216,102 @@ function mesmoNome(a, b) {
   return String(a || '').trim().toLocaleLowerCase('pt-BR') === String(b || '').trim().toLocaleLowerCase('pt-BR');
 }
 
-function NovoNome({ label, placeholder, onAdicionar, onCancelar }) {
+const ERRO_PERIODICIDADE = 'Informe a periodicidade com um número inteiro de 1 a 999.';
+
+/** Enter dentro destes blocos confirma o bloco, e não o formulário da execução. */
+function aoEnter(acao) {
+  return (e) => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    acao();
+  };
+}
+
+function NovoNome({ label, placeholder, vazio, onAdicionar, onCancelar }) {
   const [nome, setNome] = useState('');
+  const [periodicidade, setPeriodicidade] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  async function adicionar() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onAdicionar(nome, periodicidade);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="manut-novo-sub">
-      <Field label={label}>
-        <input
-          value={nome}
-          autoFocus
-          onChange={(e) => setNome(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              onAdicionar(nome);
-            }
-          }}
-          placeholder={placeholder}
-        />
-      </Field>
+    <div className="manut-novo-sub" onKeyDown={aoEnter(adicionar)}>
+      <div className="manut-novo-sub-campos">
+        <Field label={label}>
+          <input value={nome} autoFocus onChange={(e) => setNome(e.target.value)} placeholder={placeholder} />
+        </Field>
+        <PeriodicidadeField value={periodicidade} onChange={setPeriodicidade} vazio={vazio} />
+      </div>
       <div className="manut-novo-sub-acoes">
-        <Btn type="button" icon="plus" onClick={() => onAdicionar(nome)}>Adicionar e selecionar</Btn>
-        <Btn type="button" variant="ghost" onClick={onCancelar}>Cancelar</Btn>
+        <Btn type="button" icon="plus" onClick={adicionar} disabled={busy}>{busy ? 'Salvando…' : 'Adicionar e selecionar'}</Btn>
+        <Btn type="button" variant="ghost" onClick={onCancelar} disabled={busy}>Cancelar</Btn>
       </div>
     </div>
   );
 }
 
-function RegistrarExecucao({ condoId, userId, sistemas, subsistemasDe, onCriarSistema, onCriarSubsistema, onRegistrado }) {
+/** Periodicidade do sistema/subsistema escolhido, com "Alterar". */
+function LinhaPeriodicidade({ atual, herdada = null, vazio, onSalvar }) {
+  const [editando, setEditando] = useState(false);
+  const [valor, setValor] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [erro, setErro] = useState('');
+
+  async function salvar() {
+    if (busy) return;
+    if (!periodicidadeValida(valor)) {
+      setErro(ERRO_PERIODICIDADE);
+      return;
+    }
+    setBusy(true);
+    setErro('');
+    try {
+      await onSalvar(valor);
+      setEditando(false);
+    } catch (err) {
+      setErro(mensagemSql(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!editando) {
+    const texto = atual
+      ? rotuloPeriodicidade(atual)
+      : herdada ? `${rotuloPeriodicidade(herdada)} (a do sistema)` : 'não definida';
+    return (
+      <p className="manut-periodicidade">
+        <Icon name="calendar" size={15} />
+        <span>Periodicidade: <strong>{texto}</strong></span>
+        <button type="button" onClick={() => { setValor(atual); setErro(''); setEditando(true); }}>
+          {atual ? 'Alterar' : 'Definir'}
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div className="manut-novo-sub" onKeyDown={aoEnter(salvar)}>
+      <Alert error={erro} />
+      <PeriodicidadeField value={valor} onChange={setValor} vazio={vazio} />
+      <div className="manut-novo-sub-acoes">
+        <Btn type="button" icon="check" onClick={salvar} disabled={busy}>{busy ? 'Salvando…' : 'Salvar periodicidade'}</Btn>
+        <Btn type="button" variant="ghost" onClick={() => setEditando(false)} disabled={busy}>Cancelar</Btn>
+      </div>
+    </div>
+  );
+}
+
+function RegistrarExecucao({
+  condoId, userId, sistemas, subsistemasDe, periodicidadeDe, onCriar, onPeriodicidade, onRegistrado,
+}) {
   const [form, setForm] = useState({ sistema: '', subsistema: '', descricao: '' });
   // Qual lista está em modo "criar novo": 'sistema', 'subsistema' ou ''.
   const [criando, setCriando] = useState('');
@@ -245,6 +321,11 @@ function RegistrarExecucao({ condoId, userId, sistemas, subsistemasDe, onCriarSi
   const [ok, setOk] = useState('');
   const fileRef = useRef(null);
   const subsistemas = form.sistema ? subsistemasDe(form.sistema) : [];
+  // Subsistema sem periodicidade própria segue a do sistema.
+  const periodicidadeSistema = form.sistema ? periodicidadeDe(form.sistema) : null;
+  const vazioSub = periodicidadeSistema
+    ? `Igual à do sistema (${rotuloPeriodicidade(periodicidadeSistema)})`
+    : 'Sem periodicidade';
 
   function escolherSistema(value) {
     setOk('');
@@ -268,28 +349,37 @@ function RegistrarExecucao({ condoId, userId, sistemas, subsistemasDe, onCriarSi
     setForm({ ...form, subsistema: value });
   }
 
-  async function adicionarSistema(texto) {
+  /** Cria (ou reaproveita, se o nome já existe) e grava a periodicidade escolhida. */
+  async function adicionar(texto, periodicidade, ehSub) {
     const nome = String(texto || '').trim();
+    setOk('');
     if (!nome) {
-      setError('Digite o nome do novo sistema construtivo.');
+      setError(ehSub ? 'Digite o nome do novo subsistema.' : 'Digite o nome do novo sistema construtivo.');
+      return;
+    }
+    if (!periodicidadeValida(periodicidade)) {
+      setError(ERRO_PERIODICIDADE);
       return;
     }
     setError('');
-    const valor = sistemas.find((item) => mesmoNome(item, nome)) || await onCriarSistema(nome);
-    setForm({ ...form, sistema: valor, subsistema: '' });
-    setCriando('');
-  }
-
-  async function adicionarSubsistema(texto) {
-    const nome = String(texto || '').trim();
-    if (!nome) {
-      setError('Digite o nome do novo subsistema.');
+    const existente = (ehSub ? subsistemas : sistemas).find((item) => mesmoNome(item, nome));
+    const valor = existente || nome;
+    const alvo = ehSub ? { sistema: form.sistema, subsistema: valor } : { sistema: valor };
+    try {
+      if (!existente) await onCriar(alvo);
+    } catch (err) {
+      setError(mensagemSql(err));
       return;
     }
-    setError('');
-    const valor = subsistemas.find((item) => mesmoNome(item, nome)) || await onCriarSubsistema(form.sistema, nome);
-    setForm({ ...form, subsistema: valor });
+    setForm((atual) => (ehSub ? { ...atual, subsistema: valor } : { ...atual, sistema: valor, subsistema: '' }));
     setCriando('');
+    if (!periodicidade) return;
+    try {
+      await onPeriodicidade(alvo, periodicidade);
+    } catch (err) {
+      // O item já foi criado e selecionado; só a periodicidade não foi salva.
+      setError(mensagemSql(err));
+    }
   }
 
   function adicionarArquivos(lista) {
@@ -379,8 +469,14 @@ function RegistrarExecucao({ condoId, userId, sistemas, subsistemasDe, onCriarSi
         <NovoNome
           label="Nome do novo sistema construtivo"
           placeholder="Ex.: Sistema de combate a incêndio"
-          onAdicionar={adicionarSistema}
+          onAdicionar={(nome, periodicidade) => adicionar(nome, periodicidade, false)}
           onCancelar={() => setCriando('')}
+        />
+      ) : form.sistema ? (
+        <LinhaPeriodicidade
+          key={form.sistema}
+          atual={periodicidadeDe(form.sistema)}
+          onSalvar={(periodicidade) => onPeriodicidade({ sistema: form.sistema }, periodicidade)}
         />
       ) : null}
       <Field label="Subsistemas">
@@ -403,8 +499,17 @@ function RegistrarExecucao({ condoId, userId, sistemas, subsistemasDe, onCriarSi
         <NovoNome
           label={`Novo subsistema de ${form.sistema}`}
           placeholder="Ex.: Água fria"
-          onAdicionar={adicionarSubsistema}
+          vazio={vazioSub}
+          onAdicionar={(nome, periodicidade) => adicionar(nome, periodicidade, true)}
           onCancelar={() => setCriando('')}
+        />
+      ) : form.subsistema && criando !== 'sistema' ? (
+        <LinhaPeriodicidade
+          key={`${form.sistema}-${form.subsistema}`}
+          atual={periodicidadeDe(form.sistema, form.subsistema)}
+          herdada={periodicidadeSistema}
+          vazio={vazioSub}
+          onSalvar={(periodicidade) => onPeriodicidade({ sistema: form.sistema, subsistema: form.subsistema }, periodicidade)}
         />
       ) : null}
       <p className="hint">A data da execução é registrada automaticamente como o dia do envio.</p>
@@ -462,6 +567,7 @@ export function ManutencaoPage() {
   const [rows, setRows] = useState([]);
   const [sistemasSalvos, setSistemasSalvos] = useState([]);
   const [subsistemasSalvos, setSubsistemasSalvos] = useState([]);
+  const [periodicidades, setPeriodicidades] = useState({});
   const [avisoSistemas, setAvisoSistemas] = useState('');
   const [form, setForm] = useState({ sistema: '', sistemaNovo: '', periodicidade: 'mensal' });
   const [error, setError] = useState('');
@@ -510,6 +616,7 @@ export function ManutencaoPage() {
     const salvos = await carregarSistemasManutencao(condoId);
     setSistemasSalvos(salvos.sistemas);
     setSubsistemasSalvos(salvos.subsistemas);
+    setPeriodicidades(salvos.periodicidades);
     setAvisoSistemas(salvos.aviso);
   }
 
@@ -518,20 +625,45 @@ export function ManutencaoPage() {
     load();
   }, [condoId, ehMorador]);
 
-  async function criarSistemaConstrutivo(nome) {
-    await supabase
-      .from('manutencao_sistemas')
-      .upsert({ condominio_id: condoId, nome }, { onConflict: 'condominio_id,nome', ignoreDuplicates: true });
-    setSistemasSalvos((atual) => (atual.includes(nome) ? atual : [...atual, nome]));
-    return nome;
+  function periodicidadeDe(sistema, subsistema = '') {
+    return periodicidades[chavePeriodicidade(sistema, subsistema)] || null;
   }
 
-  async function criarSubsistema(sistema, nome) {
-    await supabase
-      .from('manutencao_subsistemas')
-      .upsert({ condominio_id: condoId, sistema, nome }, { onConflict: 'condominio_id,sistema,nome', ignoreDuplicates: true });
-    setSubsistemasSalvos((atual) => [...atual, { sistema, nome }]);
-    return nome;
+  /** Nome exatamente como está no banco (evita duplicar por maiúscula/minúscula). */
+  function comoNoBanco({ sistema, subsistema }) {
+    const sub = subsistema && subsistemasSalvos.find((row) => mesmoNome(row.sistema, sistema) && mesmoNome(row.nome, subsistema));
+    if (sub) return { sistema: sub.sistema, subsistema: sub.nome };
+    return { sistema: sistemasSalvos.find((nome) => mesmoNome(nome, sistema)) || sistema, subsistema };
+  }
+
+  function lembrarItem({ sistema, subsistema }) {
+    if (!subsistema) {
+      setSistemasSalvos((atual) => (atual.some((nome) => mesmoNome(nome, sistema)) ? atual : [...atual, sistema]));
+      return;
+    }
+    setSubsistemasSalvos((atual) => (
+      atual.some((row) => mesmoNome(row.sistema, sistema) && mesmoNome(row.nome, subsistema))
+        ? atual
+        : [...atual, { sistema, nome: subsistema }]
+    ));
+  }
+
+  async function criarItem(alvo) {
+    const item = comoNoBanco(alvo);
+    await criarItemManutencao({ condoId, ...item });
+    lembrarItem(item);
+  }
+
+  async function definirPeriodicidade(alvo, periodicidade) {
+    const item = comoNoBanco(alvo);
+    await salvarPeriodicidade({ condoId, ...item, periodicidade });
+    lembrarItem(item);
+    setPeriodicidades((atual) => ({
+      ...atual,
+      [chavePeriodicidade(item.sistema, item.subsistema)]: periodicidade
+        ? { valor: Number(periodicidade.valor), unidade: periodicidade.unidade }
+        : null,
+    }));
   }
 
   async function add(e) {
@@ -614,8 +746,9 @@ export function ManutencaoPage() {
           userId={session?.user?.id}
           sistemas={sistemas}
           subsistemasDe={subsistemasDe}
-          onCriarSistema={criarSistemaConstrutivo}
-          onCriarSubsistema={criarSubsistema}
+          periodicidadeDe={periodicidadeDe}
+          onCriar={criarItem}
+          onPeriodicidade={definirPeriodicidade}
           onRegistrado={load}
         />
       ) : null}
