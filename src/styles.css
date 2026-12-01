@@ -12392,3 +12392,23 @@ html[data-theme="escuro"] .portal { --rec-azul: #8fc7f5; --rec-verde: #6dca86; }
 @media (max-width: 720px) {
   .manut-novo-sub-campos { grid-template-columns: 1fr; }
 }
+
+/* Relatório de manutenções: periodicidade e próxima data de cada subsistema */
+.report-periodicidade {
+  width: 100%;
+  margin: 0 0 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #1d1915;
+}
+.report-periodicidade th,
+.report-periodicidade td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e4d8c8;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.report-periodicidade th { color: #6d6458; font-size: 11px; font-weight: 700; }
+.report-sheet .report-vencida { color: #a3261b; font-weight: 700; }

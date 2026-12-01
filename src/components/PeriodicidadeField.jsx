@@ -34,6 +34,18 @@ export function periodicidadeValida(p) {
   return Number.isInteger(n) && n >= 1 && n <= 999 && Boolean(UNIDADES[p.unidade]);
 }
 
+/** "2026-01-31" + 1 mês → "2026-02-28" (não passa para o mês seguinte). */
+export function proximaData(data, p) {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(data || ''));
+  if (!partes || !p || !periodicidadeValida(p)) return '';
+  const [ano, mes, dia] = partes.slice(1).map(Number);
+  const n = Number(p.valor);
+  if (p.unidade === 'dia') return new Date(Date.UTC(ano, mes - 1, dia + n)).toISOString().slice(0, 10);
+  const meses = mes - 1 + (p.unidade === 'ano' ? n * 12 : n);
+  const ultimoDia = new Date(Date.UTC(ano, meses + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ano, meses, Math.min(dia, ultimoDia))).toISOString().slice(0, 10);
+}
+
 const codigo = (p) => (p ? `${p.valor}-${p.unidade}` : '');
 
 /** Escolha da periodicidade: opções prontas ou "Outra" (número + dias/meses/anos). */

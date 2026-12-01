@@ -7,7 +7,13 @@ import { arquivoEhImagem } from '../lib/api';
 import { formatDate, hojeISO } from '../lib/format';
 import { urlParaDataUrl } from '../lib/chamadoRelatorio';
 import { exportarFolhaPdf } from '../lib/ocorrenciasRelatorio';
-import { carregarExecucoes, mensagemSqlManutencao } from '../lib/manutencaoExecucoes';
+import {
+  carregarExecucoes,
+  carregarSistemasManutencao,
+  chavePeriodicidade,
+  mensagemSqlManutencao,
+} from '../lib/manutencaoExecucoes';
+import { proximaData, rotuloPeriodicidade } from '../components/PeriodicidadeField';
 import { APP_LOGO, Alert, Btn, Empty, Field, Page } from '../components/ui';
 import { ArquivoChip } from '../components/ArquivoPreview';
 import { podeRegistrar } from './Manutencao';
@@ -25,7 +31,55 @@ function chave(nome) {
   return String(nome || '').trim().toLocaleLowerCase('pt-BR');
 }
 
-async function montarRelatorio({ execucoes, cronograma, inicio, fim, sistema, comFotos }) {
+/**
+ * Periodicidade de um sistema e dos subsistemas dele (cada subsistema é só daquele sistema).
+ * A última execução considera todo o histórico, e não só o período do relatório.
+ * Volta null se nada do sistema tem periodicidade.
+ */
+function periodicidadeDoSistema(sistema, execucoes, salvos) {
+  const doSistema = salvos.periodicidades[chavePeriodicidade(sistema)] || null;
+  const subs = new Map();
+  const incluir = (nome) => {
+    const k = chave(nome);
+    if (k && !subs.has(k)) subs.set(k, { nome: String(nome).trim(), ultima: '' });
+    return subs.get(k);
+  };
+  salvos.subsistemas.filter((row) => chave(row.sistema) === chave(sistema)).forEach((row) => incluir(row.nome));
+  let ultimaDoSistema = '';
+  execucoes.filter((row) => chave(row.sistema) === chave(sistema)).forEach((row) => {
+    const data = String(row.data_execucao || '');
+    if (data > ultimaDoSistema) ultimaDoSistema = data;
+    // Execuções antigas, sem subsistema, repetem o nome do sistema.
+    if (chave(row.subsistema) === chave(sistema)) return;
+    const sub = incluir(row.subsistema);
+    if (sub && data > sub.ultima) sub.ultima = data;
+  });
+
+  const subsistemas = [...subs.values()]
+    .map((sub) => {
+      const propria = salvos.periodicidades[chavePeriodicidade(sistema, sub.nome)] || null;
+      const periodicidade = propria || doSistema;
+      return {
+        ...sub,
+        periodicidade: rotuloPeriodicidade(periodicidade),
+        herdada: !propria && Boolean(doSistema),
+        proxima: proximaData(sub.ultima, periodicidade),
+      };
+    })
+    .filter((sub) => sub.periodicidade)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
+  if (!doSistema && !subsistemas.length) return null;
+
+  // A próxima do sistema é a do subsistema que vence primeiro.
+  const proximas = subsistemas.map((sub) => sub.proxima).filter(Boolean).sort();
+  return {
+    rotulo: rotuloPeriodicidade(doSistema),
+    subsistemas,
+    proxima: proximas[0] || (subsistemas.length ? '' : proximaData(ultimaDoSistema, doSistema)),
+  };
+}
+
+async function montarRelatorio({ execucoes, cronograma, salvos, inicio, fim, sistema, comFotos }) {
   const filtradas = execucoes.filter((row) => {
     const data = String(row.data_execucao || '');
     if (inicio && data < inicio) return false;
@@ -59,6 +113,7 @@ async function montarRelatorio({ execucoes, cronograma, inicio, fim, sistema, co
         primeira: datas[0] || null,
         ultima: datas[datas.length - 1] || null,
         cronograma: porSistema.get(chave(grupo.nome)) || null,
+        periodicidade: periodicidadeDoSistema(grupo.nome, execucoes, salvos),
       };
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -83,6 +138,7 @@ export function RelatorioManutencaoPage() {
   const sheetRef = useRef(null);
   const [execucoes, setExecucoes] = useState([]);
   const [cronograma, setCronograma] = useState([]);
+  const [salvos, setSalvos] = useState({ subsistemas: [], periodicidades: {} });
   const [aviso, setAviso] = useState('');
   const [padrao, setPadrao] = useState({ inicio: '', fim: '' });
   const [inicio, setInicio] = useState('');
@@ -113,9 +169,11 @@ export function RelatorioManutencaoPage() {
         .from('manutencoes_preventivas')
         .select('id, sistema, periodicidade, proxima_execucao, ultima_execucao')
         .eq('condominio_id', condoId),
+      carregarSistemasManutencao(condoId),
     ])
-      .then(([{ rows, aviso: avisoAnexos }, cron]) => {
+      .then(([{ rows, aviso: avisoAnexos }, cron, sistemasSalvos]) => {
         if (!live) return;
+        setSalvos(sistemasSalvos);
         setExecucoes(rows);
         setAviso(avisoAnexos);
         setCronograma(cron.data || []);
@@ -151,7 +209,7 @@ export function RelatorioManutencaoPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await montarRelatorio({ execucoes, cronograma, inicio, fim, sistema, comFotos });
+      const data = await montarRelatorio({ execucoes, cronograma, salvos, inicio, fim, sistema, comFotos });
       setReport(data);
       setApplied({ inicio, fim, sistema, comFotos });
     } catch (err) {
@@ -286,9 +344,14 @@ export function RelatorioManutencaoPage() {
             {!report.secoes.length ? (
               <p className="report-empty">Nenhuma execução neste período.</p>
             ) : report.secoes.map((secao) => {
-              const periodo = secao.cronograma
-                ? PERIODICIDADE[secao.cronograma.periodicidade]?.label || secao.cronograma.periodicidade
-                : null;
+              // Vale a periodicidade do sistema/subsistemas; sem ela, a do cronograma antigo.
+              const nova = secao.periodicidade;
+              const periodo = nova
+                ? nova.rotulo
+                : secao.cronograma
+                  ? PERIODICIDADE[secao.cronograma.periodicidade]?.label || secao.cronograma.periodicidade
+                  : null;
+              const proxima = nova ? nova.proxima : secao.cronograma?.proxima_execucao;
               return (
                 <section className="report-ocorrencia" key={secao.nome}>
                   <header className="report-ocorrencia-head">
@@ -304,11 +367,35 @@ export function RelatorioManutencaoPage() {
                       <span>{secao.execucoes.length} {secao.execucoes.length === 1 ? 'execução' : 'execuções'}</span>
                       <span>{secao.totalSubsistemas} {secao.totalSubsistemas === 1 ? 'subsistema' : 'subsistemas'}</span>
                       {periodo ? <span>Periodicidade {periodo.toLowerCase()}</span> : null}
-                      {secao.cronograma?.proxima_execucao ? (
-                        <span>Próxima {formatDate(secao.cronograma.proxima_execucao)}</span>
+                      {proxima ? (
+                        <span className={nova && proxima < hoje() ? 'report-vencida' : ''}>
+                          Próxima {formatDate(proxima)}{nova && proxima < hoje() ? ' (vencida)' : ''}
+                        </span>
                       ) : null}
                     </div>
                   </header>
+                  {nova?.subsistemas.length ? (
+                    <table className="report-periodicidade">
+                      <thead>
+                        <tr><th>Subsistema</th><th>Periodicidade</th><th>Última</th><th>Próxima prevista</th></tr>
+                      </thead>
+                      <tbody>
+                        {nova.subsistemas.map((sub) => {
+                          const vencida = Boolean(sub.proxima) && sub.proxima < hoje();
+                          return (
+                            <tr key={sub.nome}>
+                              <td>{sub.nome}</td>
+                              <td>{sub.periodicidade}{sub.herdada ? ' (do sistema)' : ''}</td>
+                              <td>{sub.ultima ? formatDate(sub.ultima) : 'Sem execução'}</td>
+                              <td className={vencida ? 'report-vencida' : ''}>
+                                {sub.proxima ? `${formatDate(sub.proxima)}${vencida ? ' (vencida)' : ''}` : '—'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  ) : null}
                   <ol className="report-timeline">
                     {secao.execucoes.map((row) => {
                       const meta = [
