@@ -237,9 +237,9 @@ export function navGroupsFor(tipo, opts = {}) {
       {
         id: 'locais',
         direct: true,
-        label: 'Locais',
+        label: 'Caracterização da Edificação',
         icon: 'map',
-        items: [{ to: '/locais', label: 'Locais', icon: 'map' }],
+        items: [{ to: '/locais', label: 'Caracterização da Edificação', icon: 'map' }],
       },
       {
         id: 'governanca',
@@ -310,9 +310,9 @@ export function navGroupsFor(tipo, opts = {}) {
     {
       id: 'locais',
       direct: true,
-      label: 'Locais',
+      label: 'Caracterização da Edificação',
       icon: 'map',
-      items: [{ to: '/locais', label: 'Locais', icon: 'map' }],
+      items: [{ to: '/locais', label: 'Caracterização da Edificação', icon: 'map' }],
     },
     {
       id: 'sistema',

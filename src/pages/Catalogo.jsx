@@ -101,7 +101,7 @@ const CONFIG = {
     searchHint: 'Pesquisar material…',
   },
   locais: {
-    title: 'Locais',
+    title: 'Caracterização da Edificação',
     fields: ['nome', 'descricao', 'area'],
     path: '/locais',
     createTitle: 'Novo local',
