@@ -299,9 +299,9 @@ function gruposDoMenu(tipo, opts = {}) {
       icon: 'headset',
       items: [
         ...(isGT ? [{ to: '/chamados', label: 'Comunicações', icon: 'message' }] : []),
-        ...(isGT ? [{ to: '/rastreabilidade', label: 'Rastreabilidade', icon: 'layers' }] : []),
         ...(isGT ? [{ to: '/agendar-visita', label: 'Agendar visita', icon: 'calendar' }] : []),
         ...(isGT ? [{ to: '/governanca-tecnica', label: 'Governança técnica', icon: 'clipboard' }] : []),
+        ...(isGT ? [{ to: '/rastreabilidade', label: 'Rastreabilidade', icon: 'layers' }] : []),
       ],
     },
     {
