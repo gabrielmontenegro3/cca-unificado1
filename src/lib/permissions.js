@@ -241,9 +241,9 @@ function gruposDoMenu(tipo, opts = {}) {
       {
         id: 'fornecedores',
         direct: true,
-        label: 'Fornecedores',
+        label: 'Fornecedores e materiais',
         icon: 'box',
-        items: [{ to: '/fornecedores', label: 'Fornecedores', icon: 'box' }],
+        items: [{ to: '/fornecedores', label: 'Fornecedores e materiais', icon: 'box' }],
       },
       {
         id: 'locais',
@@ -314,9 +314,9 @@ function gruposDoMenu(tipo, opts = {}) {
     {
       id: 'fornecedores',
       direct: true,
-      label: 'Fornecedores',
+      label: 'Fornecedores e materiais',
       icon: 'box',
-      items: [{ to: '/fornecedores', label: 'Fornecedores', icon: 'box' }],
+      items: [{ to: '/fornecedores', label: 'Fornecedores e materiais', icon: 'box' }],
     },
     {
       id: 'locais',

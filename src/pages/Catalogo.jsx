@@ -87,7 +87,7 @@ const DETAIL_ALWAYS = {
 /** Um único cadastro de materiais (= produtos). Sem entidade separada. */
 const CONFIG = {
   fornecedores: {
-    title: 'Fornecedores',
+    title: 'Fornecedores e materiais',
     fields: ['razao_social', 'nome_fantasia', 'cnpj', 'contato', 'telefone', 'telefone1', 'telefone2', 'localizacao'],
     path: '/fornecedores',
     createTitle: 'Novo fornecedor',
