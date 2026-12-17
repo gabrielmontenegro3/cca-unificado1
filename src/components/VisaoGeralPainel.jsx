@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
-import { aplicarEscopoChamados, can, documentoVisivelPara, ehCargoAdministracao, ehCargoConstrutora, ehChamadoAdministracao, STATUS_LABEL, statusUi } from '../lib/permissions';
+import { aplicarEscopoChamados, can, documentoVisivelPara, TELA_MATERIAIS_ATIVA, ehCargoAdministracao, ehCargoConstrutora, ehChamadoAdministracao, STATUS_LABEL, statusUi } from '../lib/permissions';
 import { chamadoNumero, embedOne, formatDate, formatTelefone, labelUnidade, maintenanceTone, nomePessoa } from '../lib/format';
 import { mapaLeituraConversas } from '../lib/notifications';
 import { useChatAoVivo } from '../lib/chatAoVivo';
@@ -33,6 +33,8 @@ function atalhoPermitido(to, t) {
       return can(t, 'view_maintenance');
     case '/chamados/novo':
       return can(t, 'create_ticket');
+    case '/materiais':
+      return TELA_MATERIAIS_ATIVA;
     default:
       return true;
   }

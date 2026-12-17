@@ -10,7 +10,7 @@ import { Icon } from '../components/icons';
 import { EditTelaButton, useEditTela } from '../components/EditTela';
 import { DataList, Modal } from '../components/DataList';
 import { ArquivoPreviewCard } from '../components/ArquivoPreview';
-import { ABRANGENCIA_GARANTIA, AREA_LOCAL } from '../lib/permissions';
+import { ABRANGENCIA_GARANTIA, AREA_LOCAL, TELA_MATERIAIS_ATIVA } from '../lib/permissions';
 import { areaForLocal, iconForLocal, tipoForLocal } from '../lib/localIcon';
 
 const PRAZO_UNIDADES = [
@@ -679,7 +679,7 @@ async function loadRelatedGroups(table, id) {
         .map((row) => {
           const m = Array.isArray(row.materiais) ? row.materiais[0] : row.materiais;
           if (!m?.id) return null;
-          return { id: m.id, nome: m.nome, to: `/materiais/${m.id}` };
+          return { id: m.id, nome: m.nome, to: TELA_MATERIAIS_ATIVA ? `/materiais/${m.id}` : undefined };
         })
         .filter(Boolean),
     });
@@ -708,7 +708,7 @@ async function loadRelatedGroups(table, id) {
         .map((row) => {
           const m = Array.isArray(row.materiais) ? row.materiais[0] : row.materiais;
           if (!m?.id) return null;
-          return { id: m.id, nome: m.nome, to: `/materiais/${m.id}` };
+          return { id: m.id, nome: m.nome, to: TELA_MATERIAIS_ATIVA ? `/materiais/${m.id}` : undefined };
         })
         .filter(Boolean),
     });

@@ -187,11 +187,22 @@ function grupoMeuImovel(tipo, { ehCasas } = {}) {
   };
 }
 
+/** Tela Materiais oculta por enquanto (menu, atalhos e rota). Para reativar, troque para true. */
+export const TELA_MATERIAIS_ATIVA = false;
+
 export function navFor(tipo, opts) {
   return navGroupsFor(tipo, opts).flatMap((group) => group.items);
 }
 
 export function navGroupsFor(tipo, opts = {}) {
+  const groups = gruposDoMenu(tipo, opts);
+  if (TELA_MATERIAIS_ATIVA) return groups;
+  return groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.to !== "/materiais") }))
+    .filter((group) => group.items.length > 0);
+}
+
+function gruposDoMenu(tipo, opts = {}) {
   const t = String(tipo || '').toLowerCase().trim();
   const isGT = t === 'gestao_tecnica';
   const isMorador = t === 'morador';

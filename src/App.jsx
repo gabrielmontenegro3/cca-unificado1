@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from './lib/session';
-import { ehCargoAdministracao, ehCargoConstrutora } from './lib/permissions';
+import { ehCargoAdministracao, ehCargoConstrutora, TELA_MATERIAIS_ATIVA } from './lib/permissions';
 import { Shell } from './components/Shell';
 import { LoginPage } from './pages/Login';
 import { SecoesPage } from './pages/Secoes';
@@ -222,11 +222,11 @@ export default function App() {
         {/* Fornecedores e Garantias agora fazem parte da tela Materiais. */}
         <Route path="fornecedores" element={<CatalogList table="fornecedores" />} />
         <Route path="fornecedores/:id" element={<CatalogDetail table="fornecedores" />} />
-        <Route path="materiais" element={<MateriaisPage />} />
-        <Route path="materiais/:id" element={<Navigate to="/materiais" replace />} />
+        <Route path="materiais" element={TELA_MATERIAIS_ATIVA ? <MateriaisPage /> : <Navigate to="/visao-geral" replace />} />
+        <Route path="materiais/:id" element={<Navigate to={TELA_MATERIAIS_ATIVA ? "/materiais" : "/visao-geral"} replace />} />
         <Route path="locais" element={<CatalogList table="locais" />} />
         <Route path="locais/:id" element={<CatalogDetail table="locais" />} />
-        <Route path="garantias/*" element={<Navigate to="/materiais" replace />} />
+        <Route path="garantias/*" element={<Navigate to={TELA_MATERIAIS_ATIVA ? "/materiais" : "/visao-geral"} replace />} />
         <Route path="manutencao" element={<ManutencaoPage />} />
         <Route path="manutencao/relatorio" element={<RelatorioManutencaoPage />} />
         <Route path="assistencia-tecnica" element={<ChamadosPage />} />
