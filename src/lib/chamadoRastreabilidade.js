@@ -234,7 +234,7 @@ export function buildTimeline(chamado, fotosAbertura, registros, historico) {
     id: 'abertura',
     kind: 'sistema',
     tipo: 'abertura',
-    titulo: 'Chamado aberto',
+    titulo: 'Comunicação aberta',
     descricao: chamado?.descricao,
     when: chamado?.created_at,
     registrado: chamado?.usuarios,

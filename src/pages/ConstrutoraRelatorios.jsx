@@ -74,8 +74,8 @@ export function ConstrutoraRelatoriosPage() {
       <main className="portal-main wide">
         <Page
           className="relatorios-page"
-          title="Relatórios dos chamados"
-          lead="Local, subsistema e tipo de problema dos chamados, classificados pela Gestão Técnica durante o atendimento."
+          title="Relatórios das comunicações"
+          lead="Local, subsistema e tipo de problema das comunicações, classificados pela Gestão Técnica durante o atendimento."
           actions={(
             <select value={condoSel} onChange={(e) => escolher(e.target.value)} aria-label="Condomínio">
               <option value="">Todos os condomínios</option>
@@ -93,7 +93,7 @@ export function ConstrutoraRelatoriosPage() {
               <h2 className="relatorios-titulo">{nomeSel || 'Todos os condomínios'}</h2>
               <div className="relatorios-cards">
                 <div className="relatorio-card">
-                  <span>Chamados</span>
+                  <span>Comunicações</span>
                   <strong>{atual.total}</strong>
                 </div>
                 <div className="relatorio-card">
@@ -107,7 +107,7 @@ export function ConstrutoraRelatoriosPage() {
                     <div key={campo} className="relatorio-card">
                       <span>{titulo} mais frequente</span>
                       <strong className="relatorio-card-texto">{top?.label || '—'}</strong>
-                      {top ? <small>{top.n} chamado(s)</small> : null}
+                      {top ? <small>{top.n} comunicação(ões)</small> : null}
                     </div>
                   );
                 })}
@@ -125,7 +125,7 @@ export function ConstrutoraRelatoriosPage() {
                       <thead>
                         <tr>
                           <th>Condomínio</th>
-                          <th>Chamados</th>
+                          <th>Comunicações</th>
                           <th>Classificados</th>
                           {CAMPOS_ESPECIFICIDADE.map(({ campo, titulo }) => <th key={campo}>{titulo}</th>)}
                         </tr>

@@ -240,12 +240,12 @@ function ChamadosInbox() {
   const daAdmin = ehChamadoAdministracao(chamado);
 
   return (
-    <Page title="Chamados" className="page-suporte page-chamados-inbox">
+    <Page title="Comunicações" className="page-suporte page-chamados-inbox">
       <Alert error={error} />
       <div className="row chamado-filters">
         <label className="search-field">
           <Icon name="search" size={16} />
-          <input placeholder="Pesquisar chamado ou morador" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input placeholder="Pesquisar comunicação ou morador" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todos os status</option>
@@ -256,7 +256,7 @@ function ChamadosInbox() {
       <div className={`suporte-layout suporte-layout--mobile-nav${id ? ' suporte-layout--open' : ''}`}>
         <aside className="panel suporte-list">
           {!filtered.length ? (
-            <Empty text="Nenhum chamado encontrado." />
+            <Empty text="Nenhuma comunicação encontrada." />
           ) : filtered.map((row) => {
             const estado = leitura[row.id]?.estado || 'lida';
             const unread = estado === 'nova' || estado === 'nao_lida';
@@ -295,7 +295,7 @@ function ChamadosInbox() {
 
         <section className={`chat-shell suporte-chat${chamado ? '' : ' empty'}`}>
           {!chamado ? (
-            <Empty text="Selecione um chamado para abrir o chat." />
+            <Empty text="Selecione uma comunicação para abrir o chat." />
           ) : (
             <>
               <div className="chat-top">
@@ -437,11 +437,11 @@ function ChamadosListaSimples() {
 
   return (
     <Page
-      title={ehAdminCondo ? 'Chamados da administração' : 'Assistência técnica'}
+      title={ehAdminCondo ? 'Comunicações da administração' : 'Assistência técnica'}
       lead={ehAdminCondo
-        ? 'Chamados abertos pela Administração do condomínio. A equipe vê a mesma lista.'
+        ? 'Comunicações abertas pela Administração do condomínio. A equipe vê a mesma lista.'
         : 'Abra um atendimento e acompanhe a conversa com a equipe.'}
-      actions={can(cargoTipo, 'create_ticket') ? <Btn to="/chamados/novo" icon="plus">Abrir chamado</Btn> : null}
+      actions={can(cargoTipo, 'create_ticket') ? <Btn to="/chamados/novo" icon="plus">Abrir comunicação</Btn> : null}
     >
       <Alert error={error} />
       <div className="row chamado-filters">
@@ -455,7 +455,7 @@ function ChamadosListaSimples() {
         </select>
       </div>
       {!filtered.length ? (
-        <Empty text="Nenhum chamado encontrado." />
+        <Empty text="Nenhuma comunicação encontrada." />
       ) : (
         <div className="ticket-list">
           {filtered.map((row) => {
@@ -546,17 +546,17 @@ export function ChamadoNovoPage() {
   if (!podeAbrir) {
     if (ehCargoConstrutora(cargoTipo)) return <Navigate to="/governanca-tecnica" replace />;
     return (
-      <Page title="Abrir chamado">
-        <Alert error="Somente o morador ou a Administração do condomínio podem abrir chamado." />
+      <Page title="Abrir comunicação">
+        <Alert error="Somente o morador ou a Administração do condomínio podem abrir comunicação." />
       </Page>
     );
   }
 
   return (
     <Page
-      title="Abrir chamado"
+      title="Abrir comunicação"
       lead={ehAdminCondo
-        ? 'Descreva o problema nas áreas comuns. A Gestão Técnica verá que o chamado é da Administração do condomínio.'
+        ? 'Descreva o problema nas áreas comuns. A Gestão Técnica verá que a comunicação é da Administração do condomínio.'
         : 'Descreva o problema. Fotos ajudam a equipe técnica.'}
     >
       <Alert error={error} />
@@ -565,7 +565,7 @@ export function ChamadoNovoPage() {
           Unidade: <strong>{ehAdminCondo ? UNIDADE_AREAS_COMUNS : (unidadePronta ? (unidade?.rotulo || 'Não cadastrada') : 'Carregando…')}</strong>
         </p>
         {ehAdminCondo ? (
-          <p className="hint">Este chamado fica atrelado à unidade Áreas comuns, para problemas das áreas comuns do condomínio.</p>
+          <p className="hint">Esta comunicação fica atrelada à unidade Áreas comuns, para problemas das áreas comuns do condomínio.</p>
         ) : null}
         <Field label="Título"><input value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} required /></Field>
         <Field label="Descrição">
@@ -581,7 +581,7 @@ export function ChamadoNovoPage() {
         <Field label="Fotos ou documentos">
           <input type="file" multiple accept="image/*,.pdf" capture="environment" onChange={(e) => setFiles([...e.target.files])} />
         </Field>
-        <Btn type="submit" icon="send" disabled={busy || (!ehAdminCondo && !unidade?.id)}>{busy ? 'Enviando…' : 'Registrar chamado'}</Btn>
+        <Btn type="submit" icon="send" disabled={busy || (!ehAdminCondo && !unidade?.id)}>{busy ? 'Enviando…' : 'Registrar comunicação'}</Btn>
       </form>
     </Page>
   );
@@ -773,7 +773,7 @@ function ChamadoDetalheSimples() {
     }
   }
 
-  if (!chamado) return <Page title="Chamado"><Alert error={error} /></Page>;
+  if (!chamado) return <Page title="Comunicação"><Alert error={error} /></Page>;
 
   const podeAvaliar = ehMorador
     && chamado.solicitante_id === session.user.id

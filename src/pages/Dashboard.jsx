@@ -60,11 +60,11 @@ export function DashboardPage() {
         <CoverHero src={branding?.capa || branding?.visaoGeral} alt="Capa" />
         <div className="page-head">
           <h1>Início</h1>
-          <p>Acompanhe o condomínio e seus chamados.</p>
+          <p>Acompanhe o condomínio e suas comunicações.</p>
         </div>
         <div className="page-body">
           <div className="row">
-            {can(cargoTipo, 'create_ticket') ? <Btn to="/chamados/novo" icon="plus">Abrir chamado</Btn> : null}
+            {can(cargoTipo, 'create_ticket') ? <Btn to="/chamados/novo" icon="plus">Abrir comunicação</Btn> : null}
             <Btn variant="ghost" to="/visao-geral" icon="home">Ver visão geral</Btn>
           </div>
         </div>
@@ -94,8 +94,8 @@ export function DashboardPage() {
         </div>
         <div className="grid grid-2">
           <section className="panel">
-            <h2>Chamados recentes</h2>
-            {!chamados.length ? <Empty text="Nenhum chamado ainda." /> : (
+            <h2>Comunicações recentes</h2>
+            {!chamados.length ? <Empty text="Nenhuma comunicação ainda." /> : (
               <div className="table-wrap">
                 <table>
                   <thead><tr><th>Nº</th><th>Título</th><th>Status</th></tr></thead>

@@ -177,7 +177,7 @@ export function RelatorioPage() {
               <input type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
             </Field>
             <p className="hint">
-              Padrão: do primeiro chamado até hoje.
+              Padrão: da primeira comunicação até hoje.
               {padrao.inicio && (inicio !== padrao.inicio || fim !== padrao.fim) ? (
                 <button
                   type="button"

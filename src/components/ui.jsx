@@ -132,7 +132,7 @@ export function ChamadoAdminBanner() {
       </span>
       <div className="chamado-admin-banner-copy">
         <strong>Administração do condomínio</strong>
-        <span>Chamado das áreas comuns</span>
+        <span>Comunicação das áreas comuns</span>
       </div>
     </aside>
   );

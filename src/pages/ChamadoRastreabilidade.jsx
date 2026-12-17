@@ -342,13 +342,13 @@ export function RastreabilidadeListaPage() {
   return (
     <Page
       title="Rastreabilidade"
-      lead="Linha do tempo e relatório PDF dos chamados deste condomínio."
+      lead="Linha do tempo e relatório PDF das comunicações deste condomínio."
     >
       <Alert error={error} />
       <div className="row chamado-filters">
         <label className="search-field">
           <Icon name="search" size={16} />
-          <input placeholder="Pesquisar chamado" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input placeholder="Pesquisar comunicação" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todos os status</option>
@@ -356,7 +356,7 @@ export function RastreabilidadeListaPage() {
         </select>
       </div>
       {!filtered.length ? (
-        <Empty text="Nenhum chamado encontrado." />
+        <Empty text="Nenhuma comunicação encontrada." />
       ) : (
         <div className="ticket-list">
           {filtered.map((row) => {
@@ -554,7 +554,7 @@ export function ChamadoRastreabilidadePage() {
             <Btn icon="plus" onClick={() => setModalOpen(true)}>Criar evento</Btn>
           ) : null}
           <Btn variant="ghost" to={`/agendar-visita?chamado=${id}`} icon="calendar">Agendar visita</Btn>
-          <Btn variant="ghost" to="/rastreabilidade" icon="layers">Chamados</Btn>
+          <Btn variant="ghost" to="/rastreabilidade" icon="layers">Comunicações</Btn>
           <Btn variant="ghost" to={`/chamados/${id}`} icon="message">Chat</Btn>
           <Btn variant="ghost" onClick={verRelatorio} icon="file" disabled={folhaCarregando}>
             {folhaCarregando ? 'Abrindo…' : 'Ver relatório'}

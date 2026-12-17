@@ -894,7 +894,7 @@ export async function criarChamado({ condominioId, userId, titulo, descricao, fi
   });
   if (error) throw error;
   const chamado = typeof data === 'string' ? JSON.parse(data) : data;
-  if (!chamado?.id) throw new Error('Não foi possível abrir o chamado.');
+  if (!chamado?.id) throw new Error('Não foi possível abrir a comunicação.');
 
   const uploaded = [];
   for (const file of files || []) {
@@ -1262,7 +1262,7 @@ export async function enviarArquivoChamado({ chamadoId, condominioId, userId, fi
 }
 
 export async function criarLaudo({ condominioId, userId, chamadoId, titulo, descricao, files }) {
-  if (!chamadoId) throw new Error('Selecione o chamado relacionado a este laudo.');
+  if (!chamadoId) throw new Error('Selecione a comunicação relacionada a este laudo.');
 
   const { data: chamado, error: chErr } = await supabase
     .from('chamados')
@@ -1271,7 +1271,7 @@ export async function criarLaudo({ condominioId, userId, chamadoId, titulo, desc
     .single();
   if (chErr) throw chErr;
   if (chamado.condominio_id !== condominioId) {
-    throw new Error('O chamado precisa ser deste condomínio.');
+    throw new Error('A comunicação precisa ser deste condomínio.');
   }
 
   const unidade = labelUnidade(chamado.unidades);

@@ -46,7 +46,7 @@ function atalhosPara(cargoTipo) {
 function listaAtalhos(t) {
   if (ehCargoConstrutora(t)) {
     return [
-      { to: '/chamados', icon: 'message', label: 'Chamados', hint: 'Ocorrências do condomínio' },
+      { to: '/chamados', icon: 'message', label: 'Comunicações', hint: 'Ocorrências do condomínio' },
       { to: '/manutencao', icon: 'wrench', label: 'Manutenções', hint: 'Agenda preventiva' },
       { to: '/documentos', icon: 'folder', label: 'Documentos', hint: 'Arquivos do empreendimento' },
       { to: '/governanca-tecnica', icon: 'clipboard', label: 'Governança técnica', hint: 'Laudos do condomínio' },
@@ -55,7 +55,7 @@ function listaAtalhos(t) {
   }
   if (can(t, 'manage_traceability')) {
     return [
-      { to: '/chamados', icon: 'message', label: 'Chamados', hint: 'Lista de chats e ocorrências' },
+      { to: '/chamados', icon: 'message', label: 'Comunicações', hint: 'Lista de chats e ocorrências' },
       { to: '/agendar-visita', icon: 'calendar', label: 'Agendar visita', hint: 'Marcar inspeção' },
       { to: '/rastreabilidade', icon: 'layers', label: 'Rastreabilidade', hint: 'Linha do tempo' },
       { to: '/relatorio', icon: 'file', label: 'Relatório', hint: 'Ocorrências do período' },
@@ -66,8 +66,8 @@ function listaAtalhos(t) {
   }
   if (ehCargoAdministracao(t)) {
     return [
-      { to: '/chamados/novo', icon: 'plus', label: 'Abrir chamado', hint: 'Problemas nas áreas comuns' },
-      { to: '/chamados', icon: 'message', label: 'Chamados', hint: 'Fila da administração' },
+      { to: '/chamados/novo', icon: 'plus', label: 'Abrir comunicação', hint: 'Problemas nas áreas comuns' },
+      { to: '/chamados', icon: 'message', label: 'Comunicações', hint: 'Fila da administração' },
       { to: '/manutencao', icon: 'wrench', label: 'Manutenções', hint: 'Agenda preventiva' },
       { to: '/documentos', icon: 'folder', label: 'Documentos', hint: 'Arquivos do empreendimento' },
       { to: '/boletins', icon: 'newspaper', label: 'Boletins', hint: 'Comunicados' },
@@ -75,7 +75,7 @@ function listaAtalhos(t) {
     ];
   }
   return [
-    { to: '/chamados', icon: 'message', label: 'Chamados', hint: 'Ocorrências do condomínio' },
+    { to: '/chamados', icon: 'message', label: 'Comunicações', hint: 'Ocorrências do condomínio' },
     { to: '/manutencao', icon: 'wrench', label: 'Manutenções', hint: 'Agenda preventiva' },
     { to: '/documentos', icon: 'folder', label: 'Documentos', hint: 'Arquivos do empreendimento' },
     { to: '/boletins', icon: 'newspaper', label: 'Boletins', hint: 'Comunicados' },
@@ -417,7 +417,7 @@ export function VisaoGeralPainel() {
               </span>
               <span className="vg-tile-copy">
                 <strong>Assistência técnica</strong>
-                <small>Abrir e acompanhar chamados</small>
+                <small>Abrir e acompanhar comunicações</small>
               </span>
             </Link>
           ) : null}
@@ -457,9 +457,9 @@ export function VisaoGeralPainel() {
         </div>
 
         {atualizacoes.length ? (
-          <section className="vg-card" aria-label="Atualizações do meu chamado">
+          <section className="vg-card" aria-label="Atualizações da minha comunicação">
             <header className="vg-card-head">
-              <h3>Atualizações do meu chamado</h3>
+              <h3>Atualizações da minha comunicação</h3>
               <VerTodos to="/assistencia-tecnica" show={chamados.length > atualizacoes.length} />
             </header>
             <ul className="vg-list">
@@ -499,7 +499,7 @@ export function VisaoGeralPainel() {
 
       <section className="vg-kpis" aria-label="Resumo">
         <article>
-          <span>{verTodosChamados ? 'Chamados abertos' : 'Abertos'}</span>
+          <span>{verTodosChamados ? 'Comunicações abertas' : 'Abertas'}</span>
           <strong>{stats.aberto}</strong>
         </article>
         <article>
@@ -507,7 +507,7 @@ export function VisaoGeralPainel() {
           <strong>{stats.andamento}</strong>
         </article>
         <article>
-          <span>Concluídos</span>
+          <span>Concluídas</span>
           <strong>{stats.concluido}</strong>
         </article>
         <article>
@@ -519,11 +519,11 @@ export function VisaoGeralPainel() {
       <div className="vg-columns">
         <section className="vg-card">
           <header className="vg-card-head">
-            <h3>{ehAdminCondo ? 'Chamados da administração' : (verTodosChamados ? 'Chamados recentes' : 'Seus chamados')}</h3>
+            <h3>{ehAdminCondo ? 'Comunicações da administração' : (verTodosChamados ? 'Comunicações recentes' : 'Suas comunicações')}</h3>
             <Link to="/chamados">Ver todos</Link>
           </header>
           {!chamados.length ? (
-            <p className="vg-empty">Nenhum chamado no momento.</p>
+            <p className="vg-empty">Nenhuma comunicação no momento.</p>
           ) : (
             <ul className="vg-list">
               {chamados.map((row) => (

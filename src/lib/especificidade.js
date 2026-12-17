@@ -52,7 +52,7 @@ function erroColunaAusente(error) {
 }
 
 export async function salvarEspecificidade(chamadoId, valores, userId) {
-  if (!chamadoId) throw new Error('Chamado inválido.');
+  if (!chamadoId) throw new Error('Comunicação inválida.');
   const payload = {
     local_problema: valores?.local_problema || null,
     subsistema: valores?.subsistema || null,

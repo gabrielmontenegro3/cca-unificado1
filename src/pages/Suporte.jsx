@@ -358,7 +358,7 @@ export function SuportePage() {
           </select>
           <label className="search-field">
             <Icon name="search" size={16} />
-            <input placeholder="Pesquisar chamado, morador ou condomínio" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder="Pesquisar comunicação, morador ou condomínio" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           <label className="prefs-inline-check">
             <input
@@ -415,7 +415,7 @@ export function SuportePage() {
 
           <section className={`chat-shell suporte-chat${chamado ? '' : ' empty'}`}>
             {!chamado ? (
-              <Empty text="Selecione um chamado para ver o chat." />
+              <Empty text="Selecione uma comunicação para ver o chat." />
             ) : (
               <>
                 <div className="chat-top">

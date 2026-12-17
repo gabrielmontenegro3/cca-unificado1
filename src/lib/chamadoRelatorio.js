@@ -328,7 +328,7 @@ function reportHtml({ chamado, timeline, inspecoes, condoLogo, ccaLogo }) {
       <style>${reportCss()}</style>
       ${logosHtml(condoLogo, ccaLogo)}
       <h1>Rastreabilidade</h1>
-      <p class="lead">${esc(numero)} · ${esc(chamado?.titulo || 'Chamado')}</p>
+      <p class="lead">${esc(numero)} · ${esc(chamado?.titulo || 'Comunicação')}</p>
       <section class="summary">
         <div class="grid">
           <div><span class="label">Solicitante</span><strong>${esc(chamado?.usuarios?.nome || '—')}</strong></div>

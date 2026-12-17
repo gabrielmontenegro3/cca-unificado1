@@ -642,7 +642,7 @@ export function ConstrutoraCondoPage() {
               <header className="ct-pane-head">
                 <div>
                   <h2>Ocorrências</h2>
-                  <p>Chamados do condomínio. Acompanhe o chat sem participar.</p>
+                  <p>Comunicações do condomínio. Acompanhe o chat sem participar.</p>
                 </div>
               </header>
               <label className="search-field ct-search">

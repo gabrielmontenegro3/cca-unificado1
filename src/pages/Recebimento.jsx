@@ -165,7 +165,7 @@ function EventoChat({ registro }) {
           <strong>Entrega OK</strong>
           <span>{registro.area_id ? 'Área entregue' : 'Imóvel entregue'} sem pendências{registro.autorNome ? ` · ${registro.autorNome}` : ''}</span>
         </div>
-        <time>{formatChatTime(registro.data_evento)}</time>
+        <time>{formatChatTime(registro.created_at || registro.data_evento)}</time>
       </div>
     );
   }

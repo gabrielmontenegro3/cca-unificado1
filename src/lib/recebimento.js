@@ -381,7 +381,7 @@ export async function listarChatsUnidades(condoId, { somenteIds = null } = {}) {
 
 /* ---------- Cadastro das unidades (Gestão Técnica) ---------- */
 
-/** "Áreas comuns" é a unidade técnica dos chamados; não entra no Recebimento. */
+/** "Áreas comuns" é a unidade técnica das comunicações; não entra no Recebimento. */
 export function ehAreasComuns(unidade) {
   return /^[áa]reas? comu(m|ns)$/i.test(String(unidade?.identificacao || '').trim());
 }
@@ -420,7 +420,7 @@ export function mensagemErroUnidade(err) {
     return 'Rode o arquivo supabase/unidades-ordem.sql no SQL Editor do Supabase e tente de novo.';
   }
   if (/foreign key|23503|violates/i.test(msg)) {
-    return 'Esta unidade está ligada a outros registros (chamados ou moradores) e não pode ser excluída.';
+    return 'Esta unidade está ligada a outros registros (comunicações ou moradores) e não pode ser excluída.';
   }
   if (/row-level security|permission|42501/i.test(msg)) {
     return 'Sem permissão para alterar as unidades deste condomínio.';
@@ -490,9 +490,49 @@ export async function contarMoradoresUnidade(unidadeId) {
   return count || 0;
 }
 
+/** Arquivos anexados nas vistorias e mensagens de uma unidade (campo 'unidade_id') ou área ('area_id'). */
+async function arquivosDoRecebimento(campo, id) {
+  const [regs, msgs] = await Promise.all([
+    supabase.from('recebimento_registros').select('id').eq(campo, id),
+    supabase.from('recebimento_mensagens').select('id').eq(campo, id),
+  ]);
+  const regIds = (regs.data || []).map((r) => r.id);
+  const msgIds = (msgs.data || []).map((m) => m.id);
+  if (!regIds.length && !msgIds.length) return [];
+  const filtros = [
+    regIds.length ? `registro_id.in.(${regIds.join(',')})` : null,
+    msgIds.length ? `mensagem_id.in.(${msgIds.join(',')})` : null,
+  ].filter(Boolean).join(',');
+  const links = await supabase.from('recebimento_arquivos').select('arquivo_id').or(filtros);
+  const ids = [...new Set((links.data || []).map((l) => l.arquivo_id).filter(Boolean))];
+  if (!ids.length) return [];
+  const arqs = await supabase.from('arquivos').select('id, bucket, storage_path').in('id', ids);
+  return arqs.data || [];
+}
+
+/** Apaga do storage e da tabela arquivos os anexos que ficaram sem uso. Falhas aqui não desfazem a exclusão. */
+async function apagarArquivosSoltos(arquivos) {
+  if (!arquivos.length) return;
+  const porBucket = new Map();
+  for (const a of arquivos) {
+    if (!a.storage_path) continue;
+    const bucket = a.bucket || 'condominios';
+    porBucket.set(bucket, [...(porBucket.get(bucket) || []), a.storage_path]);
+  }
+  try {
+    await Promise.all([...porBucket].map(([bucket, paths]) => supabase.storage.from(bucket).remove(paths)));
+    await supabase.from('arquivos').delete().in('id', arquivos.map((a) => a.id));
+  } catch {
+    // Sem permissão ou rede: o registro já foi excluído; o arquivo só fica guardado.
+  }
+}
+
+/** Exclui a unidade com tudo do recebimento dela (vistorias, mensagens e anexos). */
 export async function excluirUnidade(unidadeId) {
+  const anexos = await arquivosDoRecebimento('unidade_id', unidadeId).catch(() => []);
   const { error } = await supabase.from('unidades').delete().eq('id', unidadeId);
   if (error) throw error;
+  await apagarArquivosSoltos(anexos);
 }
 
 /** Grava a nova ordem; só atualiza as unidades que mudaram de posição. */
@@ -567,7 +607,9 @@ export async function carregarChatUnidade(unidadeId, campo = 'unidade_id') {
     ...(registros.data || []).map((r) => ({
       kind: 'evento',
       id: r.id,
-      at: r.tipo === 'vistoria_agendada' ? r.created_at : r.data_evento,
+      // Agendamento e "Entrega OK" entram na conversa na hora em que foram criados (relógio do servidor,
+      // o mesmo das mensagens). data_evento vem do relógio do computador e pode estar adiantado/atrasado.
+      at: (r.tipo === 'vistoria_agendada' || r.tipo === 'assinatura_entrega') ? r.created_at : r.data_evento,
       registro: { ...r, autorNome: nomes[r.criado_por] || '', arquivos: porRegistro[r.id] || [] },
     })),
   ];
@@ -691,9 +733,12 @@ export async function editarArea(area, nome, existentes) {
   if (error) throw error;
 }
 
+/** Exclui a área comum com tudo do recebimento dela (vistorias, mensagens e anexos). */
 export async function excluirArea(areaId) {
+  const anexos = await arquivosDoRecebimento('area_id', areaId).catch(() => []);
   const { error } = await supabase.from('recebimento_areas').delete().eq('id', areaId);
   if (error) throw error;
+  await apagarArquivosSoltos(anexos);
 }
 
 export async function salvarOrdemAreas(lista, idsAntes) {

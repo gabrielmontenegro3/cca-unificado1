@@ -52,7 +52,7 @@ export function ConstrutoraIndicativosPage() {
       <main className="portal-main wide">
         <Page
           title="Indicativos"
-          lead="Local, subsistema e tipo de problema dos chamados, por condomínio."
+          lead="Local, subsistema e tipo de problema das comunicações, por condomínio."
         >
           <Alert error={error} />
           {!lista.length ? (

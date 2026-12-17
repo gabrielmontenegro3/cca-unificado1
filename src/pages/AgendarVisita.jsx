@@ -35,7 +35,7 @@ function VisitCard({ visita }) {
       </span>
       <small>
         {daAdmin ? 'Administração do condomínio · ' : ''}
-        {labelUnidade(chamado?.unidades) || chamado?.locais?.nome || 'Chamado'}
+        {labelUnidade(chamado?.unidades) || chamado?.locais?.nome || 'Comunicação'}
         {chamado?.usuarios?.nome ? ` · ${chamado.usuarios.nome}` : ''}
         {' · '}
         Agendado em {formatDateTime(visita.created_at)}
@@ -90,7 +90,7 @@ export function AgendarVisitaForm({
     setError('');
     setOk('');
     if (!chamadoId) {
-      setError('Selecione o chamado.');
+      setError('Selecione a comunicação.');
       return;
     }
     if (!data) {
@@ -107,7 +107,7 @@ export function AgendarVisitaForm({
         data,
         horario,
       });
-      setOk('Visita agendada. O chat do chamado e a rastreabilidade foram atualizados.');
+      setOk('Visita agendada. O chat da comunicação e a rastreabilidade foram atualizados.');
       setHorario('');
       await onScheduled?.();
       closed = Boolean(onClose);
@@ -184,7 +184,7 @@ export function AgendarVisitaPage() {
       setChamados(lista || []);
       setVisitas(agendadas || []);
     } catch (err) {
-      setError(err.message || 'Não foi possível carregar os chamados.');
+      setError(err.message || 'Não foi possível carregar as comunicações.');
     } finally {
       setLoading(false);
     }
@@ -223,7 +223,7 @@ export function AgendarVisitaPage() {
   return (
     <Page
       title="Agendar visita"
-      lead="Escolha o chamado e a data. No dia da visita, registre a inspeção em Rastreabilidade com Criar evento."
+      lead="Escolha a comunicação e a data. No dia da visita, registre a inspeção em Rastreabilidade com Criar evento."
     >
       <Alert error={error} />
 
@@ -238,15 +238,15 @@ export function AgendarVisitaPage() {
               <label className="search-field">
                 <Icon name="search" size={16} />
                 <input
-                  placeholder="Filtrar chamados"
+                  placeholder="Filtrar comunicações"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
               </label>
             </div>
-            <Field label="Chamado">
+            <Field label="Comunicação">
               <select value={chamadoId} onChange={(e) => setChamadoId(e.target.value)} required>
-                <option value="">{loading ? 'Carregando…' : 'Selecione o chamado'}</option>
+                <option value="">{loading ? 'Carregando…' : 'Selecione a comunicação'}</option>
                 {opcoes.map((row) => (
                   <option key={row.id} value={row.id}>
                     {chamadoNumero(row.numero_registro)} · {row.titulo}

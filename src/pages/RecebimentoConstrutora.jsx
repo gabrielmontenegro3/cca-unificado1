@@ -25,7 +25,7 @@ function EventoChatPortal({ registro }) {
       <div className="chat-event rec-evento-ok" role="status">
         <span className="rec-evento-ok-selo" aria-hidden="true"><Icon name="check" size={18} /></span>
         <div className="chat-event-copy"><strong>Entrega OK</strong><span>{registro.area_id ? 'Área entregue' : 'Imóvel entregue'} sem pendências</span></div>
-        <time>{formatChatTime(registro.data_evento)}</time>
+        <time>{formatChatTime(registro.created_at || registro.data_evento)}</time>
       </div>
     );
   }

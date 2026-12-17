@@ -192,7 +192,7 @@ export function GovernancaTecnicaPage() {
           <p>
             {ehConstrutora
               ? 'Laudos e conversa com a Gestão Técnica. Esta é a tela principal da construtora.'
-              : 'Laudos técnicos e chat com a Construtora, vinculados aos chamados.'}
+              : 'Laudos técnicos e chat com a Construtora, vinculados às comunicações.'}
           </p>
         </div>
         {canCreate ? <Btn to="/laudos/novo" icon="plus">Laudo</Btn> : null}
@@ -202,7 +202,7 @@ export function GovernancaTecnicaPage() {
         <div className="row" style={{ marginBottom: 16 }}>
           <label className="search-field">
             <Icon name="search" size={16} />
-            <input placeholder="Pesquisar unidade ou chamado" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder="Pesquisar unidade ou comunicação" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
         </div>
         <div className="suporte-layout">
@@ -252,7 +252,7 @@ export function GovernancaTecnicaPage() {
                       icon="message"
                       onClick={() => navigate(`/chamados/${laudo.chamados.id}`)}
                     >
-                      Ver chamado
+                      Ver comunicação
                     </Btn>
                   ) : null}
                 </ChatHeader>

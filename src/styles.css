@@ -12460,3 +12460,58 @@ html[data-theme="claro"] .usuarios-lista .data-list-leading {
   font-size: 13px;
   color: rgba(214, 230, 246, 0.85);
 }
+
+/* Recebimento (PC): lista lateral mais larga para mostrar os nomes inteiros; o chat fica um pouco menor. */
+@media (min-width: 961px) {
+  .page-recebimento .suporte-layout {
+    grid-template-columns: minmax(0, min(46%, 580px)) minmax(0, 1fr);
+  }
+  /* Cabeçalho do chat: o nome não some atrás dos botões. Se faltar espaço, os botões descem para a linha de baixo. */
+  .page-recebimento .chat-head-main { flex: 1 1 220px; }
+  .page-recebimento .chat-head-copy strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* Seletor de arquivo dos documentos (Manutenção e Materiais): botão no padrão do sistema, sem o visual cru do navegador. */
+.manut-docs-form input[type="file"],
+.mat-docs-form input[type="file"] {
+  width: auto;
+  max-width: min(100%, 360px);
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.manut-docs-form input[type="file"]::file-selector-button,
+.mat-docs-form input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #efe8dc;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.manut-docs-form input[type="file"]:hover::file-selector-button,
+.mat-docs-form input[type="file"]:hover::file-selector-button {
+  background: #e4d8c8;
+}
+html[data-theme="escuro"] .manut-docs-form input[type="file"]::file-selector-button,
+html[data-theme="escuro"] .mat-docs-form input[type="file"]::file-selector-button {
+  background: color-mix(in srgb, var(--paper) 80%, #fff 8%);
+}

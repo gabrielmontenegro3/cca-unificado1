@@ -50,7 +50,7 @@ export function LaudoNovoPage() {
   async function onSubmit(e) {
     e.preventDefault();
     if (!form.chamado_id) {
-      setError('Selecione o chamado relacionado a este laudo.');
+      setError('Selecione a comunicação relacionada a este laudo.');
       return;
     }
     setBusy(true);
@@ -72,16 +72,16 @@ export function LaudoNovoPage() {
   }
 
   return (
-    <Page title="Laudo" lead="Vincule o laudo a um chamado deste condomínio. O acompanhamento fica entre Gestão Técnica e Construtora.">
+    <Page title="Laudo" lead="Vincule o laudo a uma comunicação deste condomínio. O acompanhamento fica entre Gestão Técnica e Construtora.">
       <Alert error={error} />
       <form className="panel stack" onSubmit={onSubmit}>
-        <Field label="Chamado relacionado">
+        <Field label="Comunicação relacionada">
           <select
             value={form.chamado_id}
             onChange={(e) => setForm({ ...form, chamado_id: e.target.value })}
             required
           >
-            <option value="">Selecione um chamado deste condomínio</option>
+            <option value="">Selecione uma comunicação deste condomínio</option>
             {chamados.map((c) => (
               <option key={c.id} value={c.id}>
                 {labelUnidade(c.unidades, 'Unidade')} · {chamadoNumero(c.numero_registro)}

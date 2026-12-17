@@ -246,7 +246,7 @@ export function navGroupsFor(tipo, opts = {}) {
         label: 'Governança',
         icon: 'clipboard',
         items: [
-          { to: '/chamados', label: 'Chamados', icon: 'message' },
+          { to: '/chamados', label: 'Comunicações', icon: 'message' },
           { to: '/governanca-tecnica', label: 'Governança técnica', icon: 'clipboard' },
         ],
       },
@@ -260,7 +260,7 @@ export function navGroupsFor(tipo, opts = {}) {
       items: [
         { to: '/visao-geral', label: 'Visão geral', icon: 'home' },
         ...(isMorador ? [{ to: '/assistencia-tecnica', label: 'Assistência técnica', icon: 'headset' }] : []),
-        ...(isAdminCondo ? [{ to: '/chamados', label: 'Chamados', icon: 'headset' }] : []),
+        ...(isAdminCondo ? [{ to: '/chamados', label: 'Comunicações', icon: 'headset' }] : []),
         { to: '/documentos', label: 'Documentos', icon: 'folder' },
       ],
     },
@@ -287,7 +287,7 @@ export function navGroupsFor(tipo, opts = {}) {
       label: 'Assistência técnica',
       icon: 'headset',
       items: [
-        ...(isGT ? [{ to: '/chamados', label: 'Chamados', icon: 'message' }] : []),
+        ...(isGT ? [{ to: '/chamados', label: 'Comunicações', icon: 'message' }] : []),
         ...(isGT ? [{ to: '/rastreabilidade', label: 'Rastreabilidade', icon: 'layers' }] : []),
         ...(isGT ? [{ to: '/agendar-visita', label: 'Agendar visita', icon: 'calendar' }] : []),
         ...(isGT ? [{ to: '/governanca-tecnica', label: 'Governança técnica', icon: 'clipboard' }] : []),

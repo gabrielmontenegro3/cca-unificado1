@@ -36,7 +36,7 @@ export function EspecificidadeModal({ open, chamado, userId, onClose, onSaved })
   return (
     <Modal
       open={open}
-      title="Especificidade do chamado"
+      title="Especificidade da comunicação"
       onClose={onClose}
       className="modal-sheet--wide"
       footer={(
@@ -86,7 +86,7 @@ export function EspecificidadeBotao({ chamado, onClick }) {
       variant="ghost"
       icon="clipboard"
       className={marcado ? 'espec-btn is-set' : 'espec-btn'}
-      title={marcado ? 'Especificidade preenchida — clique para editar' : 'Classificar o chamado'}
+      title={marcado ? 'Especificidade preenchida — clique para editar' : 'Classificar a comunicação'}
       onClick={onClick}
     >
       Especificidade
@@ -245,7 +245,7 @@ export function GraficoPizza({ titulo, opcoes, contagem, animar = true, compacto
           )}
         </div>
       ) : (
-        <p className="pizza-vazio">Nenhum chamado classificado neste grupo.</p>
+        <p className="pizza-vazio">Nenhuma comunicação classificada neste grupo.</p>
       )}
     </section>
   );
@@ -253,7 +253,7 @@ export function GraficoPizza({ titulo, opcoes, contagem, animar = true, compacto
 
 export function GraficosEspecificidade({ resumo, animar = true, compacto = false }) {
   if (!resumo?.classificados) {
-    return <Empty text="Nenhum chamado classificado ainda neste condomínio." />;
+    return <Empty text="Nenhuma comunicação classificada ainda neste condomínio." />;
   }
   return (
     <div className={compacto ? 'graficos-compacto' : 'graficos-grid'}>
@@ -307,7 +307,7 @@ export function EspecificidadeCarrossel({ slides, onVerRelatorios }) {
     >
       <header className="espec-carrossel-head">
         <div className="espec-carrossel-titulo">
-          <span className="espec-carrossel-kicker">Indicadores dos chamados</span>
+          <span className="espec-carrossel-kicker">Indicadores das comunicações</span>
           <h2 key={atual.id} className="espec-carrossel-nome">{atual.nome}</h2>
           <small>
             {atual.resumo?.total || 0} chamado(s) · {atual.resumo?.classificados || 0} classificado(s)

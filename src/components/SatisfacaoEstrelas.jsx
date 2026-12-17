@@ -92,7 +92,7 @@ export function SatisfacaoChamado({ nota, onRate, busy, error }) {
         <p>
           {nota
             ? `${LABELS[nota]}. Você pode alterar as estrelas se quiser.`
-            : 'Toque nas estrelas para avaliar o atendimento deste chamado.'}
+            : 'Toque nas estrelas para avaliar o atendimento desta comunicação.'}
         </p>
       </div>
       <SatisfacaoEstrelas value={nota} onChange={busy ? undefined : onRate} size={28} />

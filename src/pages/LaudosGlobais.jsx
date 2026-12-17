@@ -226,7 +226,7 @@ export function LaudosGlobaisPage() {
           </select>
           <label className="search-field">
             <Icon name="search" size={16} />
-            <input placeholder="Pesquisar unidade, chamado ou condomínio" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder="Pesquisar unidade, comunicação ou condomínio" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
         </div>
 
