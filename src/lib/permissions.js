@@ -319,7 +319,7 @@ export function navGroupsFor(tipo, opts = {}) {
       label: 'Sistema',
       icon: 'layout',
       items: [
-        ...(isGT ? [{ to: '/usuarios', label: 'Usuários', icon: 'users' }] : []),
+        ...(isGT ? [{ to: '/usuarios', label: 'Gestão de Usuários', icon: 'users' }] : []),
       ],
     },
   ];

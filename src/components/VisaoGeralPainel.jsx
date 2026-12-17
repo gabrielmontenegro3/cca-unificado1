@@ -18,8 +18,32 @@ const TOM_MANUTENCAO = {
   em_dia: 'Em dia',
 };
 
+/** Mesmas regras das rotas (App.jsx) e do menu lateral: atalho só aparece se o perfil acessa a tela. */
+function atalhoPermitido(to, t) {
+  switch (to) {
+    case '/agendar-visita':
+    case '/rastreabilidade':
+    case '/relatorio':
+      return t === 'gestao_tecnica';
+    case '/usuarios':
+      return can(t, 'manage_users');
+    case '/governanca-tecnica':
+      return t === 'gestao_tecnica' || ehCargoConstrutora(t);
+    case '/manutencao':
+      return can(t, 'view_maintenance');
+    case '/chamados/novo':
+      return can(t, 'create_ticket');
+    default:
+      return true;
+  }
+}
+
 function atalhosPara(cargoTipo) {
-  const t = String(cargoTipo || '').toLowerCase();
+  const t = String(cargoTipo || '').toLowerCase().trim();
+  return listaAtalhos(t).filter((item) => atalhoPermitido(item.to, t));
+}
+
+function listaAtalhos(t) {
   if (ehCargoConstrutora(t)) {
     return [
       { to: '/chamados', icon: 'message', label: 'Chamados', hint: 'Ocorrências do condomínio' },
@@ -36,7 +60,8 @@ function atalhosPara(cargoTipo) {
       { to: '/rastreabilidade', icon: 'layers', label: 'Rastreabilidade', hint: 'Linha do tempo' },
       { to: '/relatorio', icon: 'file', label: 'Relatório', hint: 'Ocorrências do período' },
       { to: '/manutencao', icon: 'wrench', label: 'Manutenções', hint: 'Agenda preventiva' },
-      { to: '/usuarios', icon: 'users', label: 'Usuários', hint: 'Acessos do condomínio' },
+      { to: '/governanca-tecnica', icon: 'clipboard', label: 'Governança técnica', hint: 'Laudos e pareceres' },
+      { to: '/usuarios', icon: 'users', label: 'Gestão de Usuários', hint: 'Acessos do condomínio' },
     ];
   }
   if (ehCargoAdministracao(t)) {
@@ -458,7 +483,7 @@ export function VisaoGeralPainel() {
 
   return (
     <div className="vg-painel">
-      <section className="vg-shortcuts" aria-label="Atalhos">
+      <section className={`vg-shortcuts${atalhos.length > 6 ? ' vg-shortcuts--4col' : ''}`} aria-label="Atalhos">
         {atalhos.map((item) => (
           <Link key={item.to} className="vg-shortcut" to={item.to}>
             <span className="vg-shortcut-icon" aria-hidden="true">

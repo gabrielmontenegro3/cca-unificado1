@@ -7,11 +7,11 @@ import { criarConvite, criarLoginSemTrocarSessao, listarConvites, listarUsuarios
 import { tiposDosMoradores } from '../lib/tipoPorUnidade';
 import { copiarTexto } from '../lib/parseSeed';
 import { conviteUrl } from '../lib/branding';
-import { formatDateTime, labelUnidade } from '../lib/format';
+import { formatDateTime, formatTelefone, labelUnidade } from '../lib/format';
 import { ehAreasComuns, ordenarUnidades } from '../lib/recebimento';
 import { Alert, Btn, Empty, Field, MaskedInput, Page } from '../components/ui';
 import { EditTelaButton, useEditTela } from '../components/EditTela';
-import { DetailFields, Modal } from '../components/DataList';
+import { DataList, DetailFields, Modal } from '../components/DataList';
 
 const CARGOS_CONVITE = ['administrador', 'construtora', 'administracao', 'morador'];
 /** Texto que o backend usa para achar a unidade cadastrada (ex.: 'Bloco A / Apt 101'). */
@@ -408,12 +408,39 @@ export function UsuariosGestaoModal({ open, condoId, condoNome = '', onClose }) 
   );
 }
 
+/** Iniciais para o avatar da lista (ex.: "Francisco Costa" → "FC"). */
+function iniciaisDe(nome) {
+  const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return '?';
+  const primeira = partes[0][0] || '';
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+  return (primeira + ultima).toUpperCase();
+}
+
+const ICONE_CARGO = {
+  administrador: 'shield',
+  admin_sistema: 'shield',
+  gestao_tecnica: 'clipboard',
+  construtora: 'building',
+  administracao: 'users',
+  morador: 'home',
+};
+
+function rotuloCargo(row) {
+  return CARGO_LABEL[row.cargoTipo] || row.cargo || 'Sem cargo';
+}
+
+function semUnidade(row) {
+  return !row.unidade || row.unidade === 'Sem unidade';
+}
+
 export function UsuariosPage() {
   const { condoId, condo } = useSession();
   const [searchParams, setSearchParams] = useSearchParams();
   const [rows, setRows] = useState([]);
   const [error, setError] = useState('');
   const [gestaoOpen, setGestaoOpen] = useState(false);
+  const [selecionado, setSelecionado] = useState(null);
   const { showEditButton, editing, setEditing, toggleEditing } = useEditTela('manage_users');
 
   async function load() {
@@ -458,15 +485,38 @@ export function UsuariosPage() {
       {!rows.length ? (
         <Empty text="Nenhum vínculo." />
       ) : (
-        <ul className="usuarios-nome-unidade">
-          {rows.map((row) => (
-            <li key={row.id} className="usuarios-nome-unidade-item">
-              <strong className="usuarios-nome">{row.nome}</strong>
-              <span className="usuarios-unidade">{row.unidade}</span>
-            </li>
-          ))}
-        </ul>
+        <DataList
+          className="usuarios-lista"
+          rows={rows}
+          empty="Nenhum vínculo."
+          getTitle={(row) => row.nome}
+          getSubtitle={(row) => [row.email, formatTelefone(row.telefone) || row.telefone].filter(Boolean).join(' · ')}
+          getLeading={(row) => <span className="usuarios-iniciais">{iniciaisDe(row.nome)}</span>}
+          getTags={(row) => [
+            { key: 'cargo', icon: ICONE_CARGO[row.cargoTipo] || 'user', label: rotuloCargo(row) },
+            { key: 'unidade', icon: semUnidade(row) ? 'door' : 'home', label: semUnidade(row) ? 'Sem unidade' : row.unidade },
+            row.ativo ? null : { key: 'inativo', icon: 'lock', label: 'Inativo' },
+          ]}
+          onSelect={setSelecionado}
+        />
       )}
+
+      <Modal
+        open={Boolean(selecionado)}
+        title={selecionado?.nome || 'Usuário'}
+        onClose={() => setSelecionado(null)}
+      >
+        <DetailFields
+          fields={[
+            { label: 'Nome', value: selecionado?.nome },
+            { label: 'Cargo', value: selecionado ? rotuloCargo(selecionado) : '' },
+            { label: 'Unidade', value: selecionado?.unidade || 'Sem unidade' },
+            { label: 'E-mail', value: selecionado?.email },
+            { label: 'Telefone', value: formatTelefone(selecionado?.telefone) || selecionado?.telefone },
+            { label: 'Situação', value: selecionado?.ativo === false ? 'Inativo' : 'Ativo' },
+          ]}
+        />
+      </Modal>
 
       <UsuariosGestaoModal
         open={gestaoOpen && showEditButton}

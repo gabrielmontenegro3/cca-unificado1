@@ -571,9 +571,8 @@ export function ManutencaoPage() {
   const [avisoSistemas, setAvisoSistemas] = useState('');
   const [form, setForm] = useState({ sistema: '', sistemaNovo: '', periodicidade: 'mensal' });
   const [error, setError] = useState('');
-  // Tela mock: os contatos dos avisos ficam só na memória desta página.
+  // Contatos dos avisos ficam em manutencao_avisos_config (a janela lê e grava).
   const [avisosAberto, setAvisosAberto] = useState(false);
-  const [contatosAvisos, setContatosAvisos] = useState({ whatsapps: [], emails: [] });
   const { editable, editing, showEditButton, canRole, toggleEditing } = useEditTela('manage_catalog');
   const registra = podeRegistrar(cargoTipo, isGestaoTecnica);
   // "Editar tela" também para o síndico/administrador, que cuidam dos documentos desta tela.
@@ -790,9 +789,8 @@ export function ManutencaoPage() {
 
       <AvisosManutencaoModal
         open={avisosAberto}
-        contatos={contatosAvisos}
+        condoId={condoId}
         onClose={() => setAvisosAberto(false)}
-        onSalvar={(contatos) => { setContatosAvisos(contatos); setAvisosAberto(false); }}
       />
     </Page>
   );
